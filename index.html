@@ -76,12 +76,15 @@ html.js .name.ready .l{animation:none}
 .fz.walk .bod{animation:waddle .32s ease-in-out infinite}
 @keyframes waddle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
 .fz .arm{transform-box:fill-box;transform-origin:50% 90%}
-.fz.wave .arm2{animation:wave .4s ease-in-out 4 alternate}
-@keyframes wave{to{transform:rotate(-55deg) translate(2px,-6px)}}
+.fz.wave .arm2{animation:wave 1.6s cubic-bezier(.45,0,.55,1) 1}
+.fz.wave .bod{animation:sway 1.6s cubic-bezier(.45,0,.55,1) 1}
+@keyframes wave{0%,100%{transform:none}18%,52%{transform:rotate(-58deg) translate(2px,-7px)}35%,70%{transform:rotate(-34deg) translate(2px,-5px)}}
+@keyframes sway{0%,100%{transform:none}30%{transform:rotate(-3deg)}65%{transform:rotate(2deg)}}
 .fz.air .bod{animation:none}
 .fz.flip svg{transform:scaleX(-1)}
-.fzb{position:absolute;z-index:6;left:0;top:0;transform:translate(-50%,-100%) scale(.6);opacity:0;pointer-events:none;background:#fff;color:var(--ink);font:600 clamp(12px,1.1vw,15px)/1.25 Poppins,sans-serif;letter-spacing:-.01em;white-space:nowrap;padding:8px 13px;border-radius:16px;border-bottom-left-radius:4px;box-shadow:0 10px 24px -10px rgba(0,0,0,.35),0 0 0 1.5px var(--ink);transition:opacity .2s,transform .3s cubic-bezier(.3,1.7,.5,1)}
+.fzb{position:absolute;z-index:6;left:0;top:0;transform:translate(-14%,-84%) scale(.82);opacity:0;transform-origin:0 100%;pointer-events:none;background:#fff;color:var(--ink);font:600 clamp(12px,1.1vw,15px)/1.25 Poppins,sans-serif;letter-spacing:-.01em;white-space:nowrap;padding:8px 13px;border-radius:16px;border-bottom-left-radius:4px;box-shadow:0 10px 24px -10px rgba(0,0,0,.35),0 0 0 1.5px var(--ink);transition:opacity .3s ease,transform .45s cubic-bezier(.2,.9,.3,1.2)}
 .fzb.on{opacity:1;transform:translate(-14%,-100%) scale(1)}
+.fz .mth{transition:d .3s ease}.fz .pp{transition:transform .25s ease-out}
 
 /* rotating badge */
 .badge{position:absolute;right:max(10px,3vw);top:-6px;width:clamp(92px,9vw,128px);aspect-ratio:1;z-index:4;pointer-events:none}
@@ -91,17 +94,16 @@ html.js .name.ready .l{animation:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:860px){.badge{top:auto;bottom:-40px;right:6px;width:84px}}
 
-/* folders bounce on hover */
-.folder svg{transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
-.folder:hover svg{transform:translateY(-6px) rotate(-4deg) scale(1.06)}
-
-/* custom cursor ring (fine pointers only) */
-.crs{position:fixed;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:2px solid var(--ink);pointer-events:none;z-index:95;display:none;place-items:center;transition:width .25s,height .25s,margin .25s,background .25s,border-color .25s;font:600 12px Poppins,sans-serif;color:var(--ink);mix-blend-mode:normal}
-.crs span{opacity:0;transition:opacity .2s;white-space:nowrap}
-.crs.lnk{width:58px;height:58px;margin:-29px 0 0 -29px;background:rgba(31,124,240,.12);border-color:var(--blue)}
-.crs.opn{width:96px;height:96px;margin:-48px 0 0 -48px;background:var(--yel);border-color:var(--yel)}
-.crs.opn span{opacity:1}
-@media(pointer:fine){.crs{display:grid}}
+/* fuzz cursor (fine pointers only) */
+html.fzc,html.fzc *{cursor:none!important}
+.crs{position:fixed;left:0;top:0;z-index:95;pointer-events:none;display:none;opacity:0;transition:opacity .25s}
+html.fzc .crs{display:block}.crs.vis{opacity:1}
+.crs .cf{position:absolute;left:-17px;top:-21px;width:34px;height:41px;opacity:.72;transform-origin:50% 60%;transition:transform .35s cubic-bezier(.3,1.7,.5,1),opacity .25s;filter:drop-shadow(0 4px 6px rgba(90,70,140,.18))}
+.crs .cf svg{width:100%;height:100%;overflow:visible}
+.crs.act .cf{transform:scale(1.3);opacity:.9}.crs.dn .cf{transform:scale(.85,.78)}
+.crs .cl{position:absolute;left:22px;top:10px;white-space:nowrap;background:var(--ink);color:#fff;font:600 12px/1 Poppins,sans-serif;letter-spacing:.01em;padding:7px 12px;border-radius:99px;opacity:0;transform:translateY(4px) scale(.7);transform-origin:0 50%;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.crs.act .cl{opacity:1;transform:none}
+.crs .pp{transition:transform .15s}
 
 /* reveal on scroll */
 html.js [data-rv]{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
@@ -109,15 +111,32 @@ html.js [data-rv].in{opacity:1;transform:none}
 html.js .sel[data-sl]{clip-path:inset(-.4em 100% -.4em -.4em);transition:clip-path .9s cubic-bezier(.7,0,.2,1) .15s}
 html.js .sel[data-sl].in{clip-path:inset(-.4em -.4em -.4em -.4em)}
 
-/* selected work tiles */
-.tl a{perspective:900px}
-.tl .tile{position:relative;transition:transform .45s cubic-bezier(.2,.8,.2,1),background .35s;transform-style:preserve-3d}
-.tl a:hover .tile{background:var(--tc,var(--sel));transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.03)}
-.tl .tile::after{content:"open ↗";position:absolute;right:-6px;top:-10px;background:var(--ink);color:#fff;font:600 12px Poppins,sans-serif;padding:5px 11px;border-radius:99px;transform:scale(0) rotate(-20deg);transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
-.tl a:hover .tile::after,.tl a:focus-visible .tile::after{transform:scale(1) rotate(8deg)}
-.tl a:nth-child(1){--tc:var(--pnk)}.tl a:nth-child(2){--tc:var(--sel)}.tl a:nth-child(3){--tc:var(--yel)}.tl a:nth-child(4){--tc:#ffd9c7}.tl a:nth-child(5){--tc:var(--grn)}
-.tl a:focus-visible{outline:3px solid var(--blue);outline-offset:6px;border-radius:22px}
-@media(hover:none){.tl .tile::after{transform:scale(1) rotate(8deg);font-size:11px}}
+/* selected work: one self-scrolling strip per project */
+.toc .wrap h2{text-align:center}
+.wk{display:grid;gap:clamp(44px,6vw,84px);margin-top:clamp(30px,4vw,54px)}
+.prj .pr{max-width:1240px;margin:0 auto 16px;box-sizing:content-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:end;text-align:left}
+.prj .pt{text-decoration:none;display:block}.prj .pt .mono{display:block;margin-bottom:6px}
+.prj h3{font-size:clamp(28px,4.2vw,58px);letter-spacing:-.045em;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.prj .pt:hover h3{transform:translateX(10px)}
+.prj .pr p{margin:0}
+.prj .vp{grid-row:1/3;grid-column:2;align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 24px;border-radius:99px;background:var(--tc);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.prj .vp b{display:inline-block;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.prj .vp:hover{transform:rotate(-3deg) scale(1.05)}.prj .vp:hover b{transform:translate(3px,-3px) rotate(10deg)}
+.strip{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:10px 0 30px;outline:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.strip::-webkit-scrollbar{display:none}
+.strip:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.strip.dragging .th{pointer-events:none}
+.trk{display:flex;gap:14px;width:max-content;padding-left:14px}
+.th{--h:clamp(240px,27vw,380px);position:relative;flex:0 0 auto;height:var(--h);border-radius:22px;overflow:hidden;background:var(--gray);box-shadow:0 18px 32px -20px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,.8,.2,1);-webkit-user-drag:none;user-select:none}
+.th.v{width:calc(var(--h)*9/16)}.th.w{width:calc(var(--h)*16/9)}
+.th img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.th:hover{transform:translateY(-8px) rotate(-1.2deg)}.th:nth-child(even):hover{transform:translateY(-8px) rotate(1.2deg)}
+.th:hover img{transform:scale(1.07)}
+.th:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.th.va{width:calc(var(--h)*9/16);background:var(--tc);display:grid;place-items:center;text-align:center;text-decoration:none;color:var(--ink);font-weight:600;font-size:clamp(17px,1.5vw,22px);line-height:1.1}
+.th.va b{display:block;font-size:2.2em;font-weight:500;margin-top:6px;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.th.va:hover b{transform:translateX(10px)}
+@media(max-width:700px){.prj .pr{grid-template-columns:minmax(0,1fr)}.prj .vp{grid-row:auto;grid-column:auto;justify-self:start;min-height:44px;padding:0 18px;font-size:14px}.th{--h:clamp(220px,62vw,300px)}}
 
 /* project page chrome */
 .pg h2[tabindex="-1"]:focus{outline:none}
@@ -191,7 +210,7 @@ html.js .sel[data-sl].in{clip-path:inset(-.4em -.4em -.4em -.4em)}
 </style>
 </head>
 <body>
-<div class="prog" aria-hidden="true"></div><div class="crs" aria-hidden="true"><span></span></div><div class="ctn" aria-hidden="true"><div><span class="mono"></span><b></b></div></div>
+<div class="prog" aria-hidden="true"></div><div class="crs" aria-hidden="true"><div class="cf"><svg viewBox="0 0 100 120" aria-hidden="true" focusable="false"><defs><linearGradient id="czc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9b3d6"/><stop offset=".4" stop-color="#f3b9da"/><stop offset=".62" stop-color="#d6e2f2"/><stop offset="1" stop-color="#b3dcee"/></linearGradient><radialGradient id="czh" cx=".36" cy=".26" r=".62"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="czo" cx=".5" cy=".42" r=".6"><stop offset=".62" stop-color="#5a4a86" stop-opacity="0"/><stop offset="1" stop-color="#5a4a86" stop-opacity=".26"/></radialGradient><linearGradient id="czl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7c0dc"/><stop offset=".55" stop-color="#e9a2c7"/><stop offset="1" stop-color="#cf86ae"/></linearGradient><radialGradient id="cze" cx=".42" cy=".36" r=".7"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#ddd8e8"/></radialGradient><radialGradient id="czp" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#3c3a4c"/><stop offset="1" stop-color="#0b0b12"/></radialGradient><filter id="czf" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="czs" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="2.6"/></filter></defs><ellipse cx="50" cy="117.5" rx="22" ry="2.6" fill="#4a5f78" opacity=".13" filter="url(#czs)"/><g class="lg lg1"><rect x="35" y="95" width="9.5" height="22" rx="4.75" fill="url(#czl)"/><rect x="36.6" y="98" width="2.2" height="14" rx="1.1" fill="#fff" opacity=".35"/></g><g class="lg lg2"><rect x="55.5" y="95" width="9.5" height="22" rx="4.75" fill="url(#czl)"/><rect x="57.1" y="98" width="2.2" height="14" rx="1.1" fill="#fff" opacity=".35"/></g><g class="bod"><g filter="url(#czf)"><ellipse class="arm arm1" cx="13" cy="72" rx="6" ry="10" fill="url(#czl)"/><ellipse class="arm arm2" cx="87" cy="72" rx="6" ry="10" fill="url(#czl)"/><ellipse cx="50" cy="56" rx="38" ry="46" fill="url(#czc)"/><ellipse cx="50" cy="56" rx="38" ry="46" fill="url(#czo)"/></g><g class="hair" stroke-linecap="round"></g><ellipse cx="50" cy="56" rx="37" ry="45" fill="url(#czh)"/><ellipse cx="29" cy="58" rx="5.5" ry="3" fill="#ff8fbf" opacity=".28"/><ellipse cx="71" cy="58" rx="5.5" ry="3" fill="#ff8fbf" opacity=".28"/><g class="eye"><circle cx="38" cy="45" r="8.6" fill="url(#cze)"/><path d="M29.6 43.2a8.6 8.6 0 0 1 16.8 0" fill="none" stroke="#c9a3c4" stroke-width=".7" opacity=".55"/><g class="pp"><circle cx="38" cy="46" r="4.4" fill="url(#czp)"/><circle cx="36.4" cy="44.2" r="1.5" fill="#fff"/><circle cx="39.6" cy="47.8" r=".6" fill="#fff" opacity=".8"/></g></g><g class="eye"><circle cx="62" cy="45" r="8.6" fill="url(#cze)"/><path d="M53.6 43.2a8.6 8.6 0 0 1 16.8 0" fill="none" stroke="#c9a3c4" stroke-width=".7" opacity=".55"/><g class="pp"><circle cx="62" cy="46" r="4.4" fill="url(#czp)"/><circle cx="60.4" cy="44.2" r="1.5" fill="#fff"/><circle cx="63.6" cy="47.8" r=".6" fill="#fff" opacity=".8"/></g></g><path class="mth" d="M45 61 Q50 58.4 55 61" fill="none" stroke="#3a2a33" stroke-width="1.4" stroke-linecap="round"/></g></svg></div><span class="cl"></span></div><div class="ctn" aria-hidden="true"><div><span class="mono"></span><b></b></div></div>
 
 <style>
 .dock{position:sticky;top:10px;z-index:40;display:flex;justify-content:center;pointer-events:none;margin-top:10px}
@@ -245,14 +264,10 @@ html.js .sel[data-sl].in{clip-path:inset(-.4em -.4em -.4em -.4em)}
 <header class="hero pad" id="top">
   <div class="badge" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="bdc" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs><circle cx="60" cy="60" r="58" fill="var(--yel)" stroke="var(--ink)" stroke-width="1.5"/><text><textPath href="#bdc" textLength="280">creative designer ✦ brand ✦ campaigns ✦ ai ✦</textPath></text></svg><b>✦</b></div>
   <p class="hi"><span class="tag ty">Creative Designer</span></p>
-  <div class="nmw"><h1 class="name" id="nm" aria-label="sonali ojha"><span class="sel"><i></i><span class="w" aria-hidden="true"><span class="bl"></span><span class="l" data-w="0" style="--i:0">s</span><span class="l" data-w="0" style="--i:1">o</span><span class="l" data-w="0" style="--i:2">n</span><span class="l" data-w="0" style="--i:3">a</span><span class="l" data-w="0" style="--i:4">l</span><span class="l" data-w="0" style="--i:5">i</span></span> <span class="w" aria-hidden="true"><span class="bl"></span><span class="l" data-w="1" style="--i:6">o</span><span class="l" data-w="1" style="--i:7">j</span><span class="l" data-w="1" style="--i:8">h</span><span class="l" data-w="1" style="--i:9">a</span></span></span></h1><div class="fz" role="button" tabindex="0" aria-label="Fuzz, a little fuzzy friend. Press to say hi" style="opacity:0"><svg viewBox="0 0 100 120" aria-hidden="true" focusable="false"><defs><linearGradient id="fzg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6a6cd"/><stop offset=".42" stop-color="#f1b5d7"/><stop offset=".64" stop-color="#cfe2f0"/><stop offset="1" stop-color="#a8d4e8"/></linearGradient><radialGradient id="fzh" cx=".36" cy=".28" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="fur" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><ellipse cx="50" cy="118" rx="24" ry="3" fill="#3c5a6e" opacity=".16"/><g class="lg lg1"><rect x="35" y="95" width="9" height="22" rx="4.5" fill="#e79cc2"/></g><g class="lg lg2"><rect x="56" y="95" width="9" height="22" rx="4.5" fill="#e79cc2"/></g><g class="bod"><g filter="url(#fur)"><ellipse class="arm arm1" cx="13" cy="72" rx="6" ry="10" fill="#efa8cb"/><ellipse class="arm arm2" cx="87" cy="72" rx="6" ry="10" fill="#efa8cb"/><ellipse cx="50" cy="56" rx="38" ry="46" fill="url(#fzg)"/></g><g class="hair" stroke-linecap="round"></g><ellipse cx="50" cy="55" rx="34" ry="42" fill="url(#fzh)"/><g class="eye"><circle cx="38" cy="45" r="8.6" fill="#fff" stroke="#e4dbe4" stroke-width=".6"/><g class="pp"><circle cx="38" cy="46" r="4.3" fill="#15151c"/><circle cx="36.5" cy="44.3" r="1.4" fill="#fff"/></g></g><g class="eye"><circle cx="62" cy="45" r="8.6" fill="#fff" stroke="#e4dbe4" stroke-width=".6"/><g class="pp"><circle cx="62" cy="46" r="4.3" fill="#15151c"/><circle cx="60.5" cy="44.3" r="1.4" fill="#fff"/></g></g><path class="mth" d="M45 61 Q50 58.4 55 61" fill="none" stroke="#3a2a33" stroke-width="1.4" stroke-linecap="round"/></g></svg></div><div class="fzb" role="status"></div></div>
+  <div class="nmw"><h1 class="name" id="nm" aria-label="sonali ojha"><span class="sel"><i></i><span class="w" aria-hidden="true"><span class="bl"></span><span class="l" data-w="0" style="--i:0">s</span><span class="l" data-w="0" style="--i:1">o</span><span class="l" data-w="0" style="--i:2">n</span><span class="l" data-w="0" style="--i:3">a</span><span class="l" data-w="0" style="--i:4">l</span><span class="l" data-w="0" style="--i:5">i</span></span> <span class="w" aria-hidden="true"><span class="bl"></span><span class="l" data-w="1" style="--i:6">o</span><span class="l" data-w="1" style="--i:7">j</span><span class="l" data-w="1" style="--i:8">h</span><span class="l" data-w="1" style="--i:9">a</span></span></span></h1><div class="fz" role="button" tabindex="0" aria-label="Fuzz, a little fuzzy friend. Press to say hi" style="opacity:0"><svg viewBox="0 0 100 120" aria-hidden="true" focusable="false"><defs><linearGradient id="fzc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9b3d6"/><stop offset=".4" stop-color="#f3b9da"/><stop offset=".62" stop-color="#d6e2f2"/><stop offset="1" stop-color="#b3dcee"/></linearGradient><radialGradient id="fzh" cx=".36" cy=".26" r=".62"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="fzo" cx=".5" cy=".42" r=".6"><stop offset=".62" stop-color="#5a4a86" stop-opacity="0"/><stop offset="1" stop-color="#5a4a86" stop-opacity=".26"/></radialGradient><linearGradient id="fzl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7c0dc"/><stop offset=".55" stop-color="#e9a2c7"/><stop offset="1" stop-color="#cf86ae"/></linearGradient><radialGradient id="fze" cx=".42" cy=".36" r=".7"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#ddd8e8"/></radialGradient><radialGradient id="fzp" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#3c3a4c"/><stop offset="1" stop-color="#0b0b12"/></radialGradient><filter id="fzf" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="fzs" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="2.6"/></filter></defs><ellipse cx="50" cy="117.5" rx="22" ry="2.6" fill="#4a5f78" opacity=".13" filter="url(#fzs)"/><g class="lg lg1"><rect x="35" y="95" width="9.5" height="22" rx="4.75" fill="url(#fzl)"/><rect x="36.6" y="98" width="2.2" height="14" rx="1.1" fill="#fff" opacity=".35"/></g><g class="lg lg2"><rect x="55.5" y="95" width="9.5" height="22" rx="4.75" fill="url(#fzl)"/><rect x="57.1" y="98" width="2.2" height="14" rx="1.1" fill="#fff" opacity=".35"/></g><g class="bod"><g filter="url(#fzf)"><ellipse class="arm arm1" cx="13" cy="72" rx="6" ry="10" fill="url(#fzl)"/><ellipse class="arm arm2" cx="87" cy="72" rx="6" ry="10" fill="url(#fzl)"/><ellipse cx="50" cy="56" rx="38" ry="46" fill="url(#fzc)"/><ellipse cx="50" cy="56" rx="38" ry="46" fill="url(#fzo)"/></g><g class="hair" stroke-linecap="round"></g><ellipse cx="50" cy="56" rx="37" ry="45" fill="url(#fzh)"/><ellipse cx="29" cy="58" rx="5.5" ry="3" fill="#ff8fbf" opacity=".28"/><ellipse cx="71" cy="58" rx="5.5" ry="3" fill="#ff8fbf" opacity=".28"/><g class="eye"><circle cx="38" cy="45" r="8.6" fill="url(#fze)"/><path d="M29.6 43.2a8.6 8.6 0 0 1 16.8 0" fill="none" stroke="#c9a3c4" stroke-width=".7" opacity=".55"/><g class="pp"><circle cx="38" cy="46" r="4.4" fill="url(#fzp)"/><circle cx="36.4" cy="44.2" r="1.5" fill="#fff"/><circle cx="39.6" cy="47.8" r=".6" fill="#fff" opacity=".8"/></g></g><g class="eye"><circle cx="62" cy="45" r="8.6" fill="url(#fze)"/><path d="M53.6 43.2a8.6 8.6 0 0 1 16.8 0" fill="none" stroke="#c9a3c4" stroke-width=".7" opacity=".55"/><g class="pp"><circle cx="62" cy="46" r="4.4" fill="url(#fzp)"/><circle cx="60.4" cy="44.2" r="1.5" fill="#fff"/><circle cx="63.6" cy="47.8" r=".6" fill="#fff" opacity=".8"/></g></g><path class="mth" d="M45 61 Q50 58.4 55 61" fill="none" stroke="#3a2a33" stroke-width="1.4" stroke-linecap="round"/></g></svg></div><div class="fzb" role="status"></div></div>
   <p class="lede">Visual communication, brand design, campaign development and digital experiences across fashion, lifestyle and technology.</p>
   <div class="desk">
     <div class="star"><video data-auto muted loop playsinline preload="metadata" poster="https://sonaliojha.netlify.app/poster/vday-reel-01.jpg" src="https://sonaliojha.netlify.app/vid/vday-reel-01.mp4" aria-label="Love yourself reel for BlueStone"></video></div>
-    <a class="folder f1" href="#/date-your-wife"><svg viewBox="0 0 100 80"><path d="M6 10a6 6 0 0 1 6-6h24l8 8h44a6 6 0 0 1 6 6v6H6z" fill="#5aaef0"/><rect x="4" y="20" width="92" height="56" rx="7" fill="var(--fold)"/></svg><b>Date Your Wife</b></a>
-    <a class="folder f2" href="#/valentines"><svg viewBox="0 0 100 80"><path d="M6 10a6 6 0 0 1 6-6h24l8 8h44a6 6 0 0 1 6 6v6H6z" fill="#5aaef0"/><rect x="4" y="20" width="92" height="56" rx="7" fill="var(--fold)"/></svg><b>Valentine’s Campaign</b></a>
-    <a class="folder f3" href="#/ethera"><svg viewBox="0 0 100 80"><path d="M6 10a6 6 0 0 1 6-6h24l8 8h44a6 6 0 0 1 6 6v6H6z" fill="#5aaef0"/><rect x="4" y="20" width="92" height="56" rx="7" fill="var(--fold)"/></svg><b>Ethera</b></a>
-    <a class="folder f4" href="#contact"><svg viewBox="0 0 100 80"><path d="M6 10a6 6 0 0 1 6-6h24l8 8h44a6 6 0 0 1 6 6v6H6z" fill="#5aaef0"/><rect x="4" y="20" width="92" height="56" rx="7" fill="var(--fold)"/></svg><b>Contact</b></a>
     <div class="ctx" aria-hidden="true"><div>cut</div><div>copy</div><div class="on">paste romance</div><hr><div>date your wife ✓</div></div>
     <svg class="cur" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 2v22l6-6 4 9 4-2-4-9h8z" fill="#111" stroke="#fff" stroke-width="2"/></svg>
     <svg class="stk float" viewBox="0 0 24 22" style="width:58px;left:calc(50% - clamp(190px,17vw,230px));top:70px" aria-hidden="true"><path d="M12 21 10.6 19.7C5.4 15 2 11.9 2 8.1 2 5 4.4 2.6 7.5 2.6c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1C19.6 2.6 22 5 22 8.1c0 3.8-3.4 6.9-8.6 11.6z" fill="#ff4f8b"/><ellipse cx="7.5" cy="7.5" rx="2.4" ry="1.4" fill="#fff" opacity=".55" transform="rotate(-30 7.5 7.5)"/></svg>
@@ -337,15 +352,13 @@ html.js .sel[data-sl].in{clip-path:inset(-.4em -.4em -.4em -.4em)}
 @media(max-width:1000px){.tl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.tl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
-<section class="sec pad toc" id="work"><div class="wrap">
-  <h2>Selected Work</h2>
-  <div class="tl">
-    <a href="#/ethera"><span class="mono">(01)</span><div class="tile"><img src="https://sonaliojha.netlify.app/poster/ethera-video-03.jpg" alt="" style="object-position:50% 45%"></div><span class="tag tp">Creative Work at Ethera</span><span class="td">Campaigns, social content and advertising creatives</span></a>
-    <a href="#/ai"><span class="mono">(02)</span><div class="tile"><img src="https://sonaliojha.netlify.app/poster/sonali_ai_05.jpg" alt=""></div><span class="tag tb">Generative AI &amp; Visual Exploration</span><span class="td">Image prompting and image-to-video concepts</span></a>
-    <a href="#/valentines"><span class="mono">(03)</span><div class="tile"><img src="https://sonaliojha.netlify.app/poster/bluestone-vday-06.jpg" alt=""></div><span class="tag ty">BlueStone — Valentine’s Social Campaign</span><span class="td">A six-reel social content series</span></a>
-    <a href="#/gullylabs-subko"><span class="mono">(04)</span><div class="tile"><img src="https://sonaliojha.netlify.app/gl/tile.jpg" alt=""></div><span class="tag" style="background:#ffd9c7">GullyLabs × Subko — Craft Cards</span><span class="td">Brand collab strategy and collectible card design</span></a>
-    <a href="#/date-your-wife"><span class="mono">(05)</span><div class="tile"><img src="https://sonaliojha.netlify.app/img/card-2.jpg" alt=""></div><span class="tag tg">BlueStone — Date Your Wife Campaign</span><span class="td">Retail experience, collateral and social films</span></a>
-  </div>
+<section class="sec toc" id="work"><div class="wrap pad"><h2>Selected Work</h2></div>
+<div class="wk">
+<article class="prj" data-k="ethera" style="--tc:var(--pnk)"><div class="pr pad"><a class="pt" href="#/ethera"><span class="mono">(01)</span><h3>Creative Work at Ethera</h3></a><p><span class="tag tp">Campaigns, social content and advertising creatives</span></p><a class="vp" href="#/ethera">view project <b>↗</b></a></div><div class="strip" role="region" aria-label="Creative Work at Ethera preview" tabindex="0"><div class="trk"><a class="th v" href="#/ethera"><img src="https://sonaliojha.netlify.app/poster/ethera-video-01.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera"><img src="https://sonaliojha.netlify.app/poster/ethera-video-02.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera"><img src="https://sonaliojha.netlify.app/poster/ethera-video-03.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera"><img src="https://sonaliojha.netlify.app/poster/ethera-video-04.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera"><img src="https://sonaliojha.netlify.app/poster/ethera-video-05.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera"><img src="https://sonaliojha.netlify.app/poster/ethera-video-06.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera"><img src="https://sonaliojha.netlify.app/poster/ethera-video-07.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera"><img src="https://sonaliojha.netlify.app/poster/ethera-video-08.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/ethera"><img src="https://sonaliojha.netlify.app/ads/ethera-sangeet-1.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/ethera"><img src="https://sonaliojha.netlify.app/ads/ethera-sangeet-2.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/ethera"><img src="https://sonaliojha.netlify.app/ads/ethera-sangeet-3.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/ethera"><img src="https://sonaliojha.netlify.app/ads/ethera-sangeet-4.jpg" alt="" loading="lazy" draggable="false"></a><a class="th va" href="#/ethera"><span>view all<b>→</b></span></a><a class="th v" href="#/ethera" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/poster/ethera-video-01.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/poster/ethera-video-02.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/poster/ethera-video-03.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/poster/ethera-video-04.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/poster/ethera-video-05.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/poster/ethera-video-06.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/poster/ethera-video-07.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ethera" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/poster/ethera-video-08.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/ethera" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/ads/ethera-sangeet-1.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/ethera" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/ads/ethera-sangeet-2.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/ethera" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/ads/ethera-sangeet-3.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/ethera" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/ads/ethera-sangeet-4.jpg" alt="" loading="lazy" draggable="false"></a><a class="th va" href="#/ethera" tabindex="-1" aria-hidden="true"><span>view all<b>→</b></span></a></div></div></article>
+<article class="prj" data-k="ai" style="--tc:var(--sel)"><div class="pr pad"><a class="pt" href="#/ai"><span class="mono">(02)</span><h3>Generative AI &amp; Visual Exploration</h3></a><p><span class="tag tb">Image prompting and image-to-video concepts</span></p><a class="vp" href="#/ai">view project <b>↗</b></a></div><div class="strip" role="region" aria-label="Generative AI & Visual Exploration preview" tabindex="0"><div class="trk"><a class="th v" href="#/ai"><img src="https://sonaliojha.netlify.app/th/sonali_ai_01.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai"><img src="https://sonaliojha.netlify.app/th/sonali_ai_02.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai"><img src="https://sonaliojha.netlify.app/th/sonali_ai_03.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai"><img src="https://sonaliojha.netlify.app/th/sonali_ai_04.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai"><img src="https://sonaliojha.netlify.app/th/sonali_ai_05.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai"><img src="https://sonaliojha.netlify.app/th/sonali_ai_06.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai"><img src="https://sonaliojha.netlify.app/th/sonali_ai_07.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai"><img src="https://sonaliojha.netlify.app/th/sonali_ai_08.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai"><img src="https://sonaliojha.netlify.app/th/sonali_ai_09.jpg" alt="" loading="lazy" draggable="false"></a><a class="th va" href="#/ai"><span>view all<b>→</b></span></a><a class="th v" href="#/ai" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/sonali_ai_01.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/sonali_ai_02.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/sonali_ai_03.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/sonali_ai_04.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/sonali_ai_05.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/sonali_ai_06.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/sonali_ai_07.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/sonali_ai_08.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/ai" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/sonali_ai_09.jpg" alt="" loading="lazy" draggable="false"></a><a class="th va" href="#/ai" tabindex="-1" aria-hidden="true"><span>view all<b>→</b></span></a></div></div></article>
+<article class="prj" data-k="valentines" style="--tc:var(--yel)"><div class="pr pad"><a class="pt" href="#/valentines"><span class="mono">(03)</span><h3>BlueStone — Valentine’s Social Campaign</h3></a><p><span class="tag ty">A six-reel social content series</span></p><a class="vp" href="#/valentines">view project <b>↗</b></a></div><div class="strip" role="region" aria-label="BlueStone — Valentine’s Social Campaign preview" tabindex="0"><div class="trk"><a class="th v" href="#/valentines"><img src="https://sonaliojha.netlify.app/th/bluestone-vday-01.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/valentines"><img src="https://sonaliojha.netlify.app/th/bluestone-vday-02.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/valentines"><img src="https://sonaliojha.netlify.app/th/bluestone-vday-03.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/valentines"><img src="https://sonaliojha.netlify.app/th/bluestone-vday-04.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/valentines"><img src="https://sonaliojha.netlify.app/th/bluestone-vday-05.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/valentines"><img src="https://sonaliojha.netlify.app/th/bluestone-vday-06.jpg" alt="" loading="lazy" draggable="false"></a><a class="th va" href="#/valentines"><span>view all<b>→</b></span></a><a class="th v" href="#/valentines" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/bluestone-vday-01.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/valentines" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/bluestone-vday-02.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/valentines" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/bluestone-vday-03.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/valentines" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/bluestone-vday-04.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/valentines" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/bluestone-vday-05.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/valentines" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/th/bluestone-vday-06.jpg" alt="" loading="lazy" draggable="false"></a><a class="th va" href="#/valentines" tabindex="-1" aria-hidden="true"><span>view all<b>→</b></span></a></div></div></article>
+<article class="prj" data-k="gullylabs-subko" style="--tc:#ffd9c7"><div class="pr pad"><a class="pt" href="#/gullylabs-subko"><span class="mono">(04)</span><h3>GullyLabs × Subko — Craft Cards</h3></a><p><span class="tag" style="background:#ffd9c7">Brand collab strategy and collectible card design</span></p><a class="vp" href="#/gullylabs-subko">view project <b>↗</b></a></div><div class="strip" role="region" aria-label="GullyLabs × Subko — Craft Cards preview" tabindex="0"><div class="trk"><a class="th w" href="#/gullylabs-subko"><img src="https://sonaliojha.netlify.app/gl/cover.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/gullylabs-subko"><img src="https://sonaliojha.netlify.app/gl/research.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/gullylabs-subko"><img src="https://sonaliojha.netlify.app/gl/mindmap.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/gullylabs-subko"><img src="https://sonaliojha.netlify.app/gl/final.jpg" alt="" loading="lazy" draggable="false"></a><a class="th va" href="#/gullylabs-subko"><span>view all<b>→</b></span></a><a class="th w" href="#/gullylabs-subko" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/gl/cover.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/gullylabs-subko" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/gl/research.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/gullylabs-subko" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/gl/mindmap.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/gullylabs-subko" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/gl/final.jpg" alt="" loading="lazy" draggable="false"></a><a class="th va" href="#/gullylabs-subko" tabindex="-1" aria-hidden="true"><span>view all<b>→</b></span></a></div></div></article>
+<article class="prj" data-k="date-your-wife" style="--tc:var(--grn)"><div class="pr pad"><a class="pt" href="#/date-your-wife"><span class="mono">(05)</span><h3>BlueStone — Date Your Wife Campaign</h3></a><p><span class="tag tg">Retail experience, collateral and social films</span></p><a class="vp" href="#/date-your-wife">view project <b>↗</b></a></div><div class="strip" role="region" aria-label="BlueStone — Date Your Wife Campaign preview" tabindex="0"><div class="trk"><a class="th v" href="#/date-your-wife"><img src="https://sonaliojha.netlify.app/img/hero.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/date-your-wife"><img src="https://sonaliojha.netlify.app/img/spatial.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/date-your-wife"><img src="https://sonaliojha.netlify.app/img/selflove.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/date-your-wife"><img src="https://sonaliojha.netlify.app/img/hands.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/date-your-wife"><img src="https://sonaliojha.netlify.app/img/lounge.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/date-your-wife"><img src="https://sonaliojha.netlify.app/img/bangles.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/date-your-wife"><img src="https://sonaliojha.netlify.app/img/afterdark.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/date-your-wife"><img src="https://sonaliojha.netlify.app/img/exploration.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/date-your-wife"><img src="https://sonaliojha.netlify.app/img/forgot.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/date-your-wife"><img src="https://sonaliojha.netlify.app/img/necklace.jpg" alt="" loading="lazy" draggable="false"></a><a class="th va" href="#/date-your-wife"><span>view all<b>→</b></span></a><a class="th v" href="#/date-your-wife" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/img/hero.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/date-your-wife" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/img/spatial.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/date-your-wife" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/img/selflove.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/date-your-wife" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/img/hands.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/date-your-wife" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/img/lounge.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/date-your-wife" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/img/bangles.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/date-your-wife" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/img/afterdark.jpg" alt="" loading="lazy" draggable="false"></a><a class="th w" href="#/date-your-wife" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/img/exploration.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/date-your-wife" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/img/forgot.jpg" alt="" loading="lazy" draggable="false"></a><a class="th v" href="#/date-your-wife" tabindex="-1" aria-hidden="true"><img src="https://sonaliojha.netlify.app/img/necklace.jpg" alt="" loading="lazy" draggable="false"></a><a class="th va" href="#/date-your-wife" tabindex="-1" aria-hidden="true"><span>view all<b>→</b></span></a></div></div></article>
 </div></section>
 </div>
 
@@ -1024,7 +1037,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const pages={};$$('.pg').forEach(p=>pages[p.dataset.page]=p);
 const order=['ethera','ai','valentines','gullylabs-subko','date-your-wife'];
 const info={};
-$$('.tl a').forEach(a=>{const k=a.getAttribute('href').replace('#/','');info[k]={t:a.querySelector('.tag').textContent,img:a.querySelector('img').getAttribute('src'),c:getComputedStyle(a).getPropertyValue('--tc').trim()||'#cfe4ff'}});
+$$('.prj').forEach(p=>{const k=p.dataset.k;info[k]={t:p.querySelector('h3').textContent,img:p.querySelector('.th img').getAttribute('src')}});
 const cols={'ethera':'#ffc2e2','ai':'#d9ccff','valentines':'#fff04a','gullylabs-subko':'#ffd9c7','date-your-wife':'#b9f28c','home':'#cfe4ff'};
 order.forEach((k,i)=>{const p=pages[k];if(!p)return;const nx=order[(i+1)%order.length],n=info[nx]||{};
   p.insertAdjacentHTML('afterbegin',`<div class="pbar"><a href="#work">← all work</a><span class="mono"><b>0${i+1}</b> / 0${order.length} · ${(info[k]||{}).t||''}</span></div>`);
@@ -1059,8 +1072,7 @@ $$('[data-top]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();sc
 
 /* ---------- reveal on scroll ---------- */
 const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
-$$('.sec .wrap > *:not(.tl):not(style):not(script), .tl > a, .pbar, .nextp').forEach(el=>{el.setAttribute('data-rv','');rv.observe(el)});
-$$('.tl > a').forEach((a,i)=>a.style.setProperty('--d',(i*0.08)+'s'));
+$$('.sec .wrap > *:not(style):not(script), .wk > .prj, .pbar, .nextp').forEach(el=>{el.setAttribute('data-rv','');rv.observe(el)});
 $$('.sec h2 .sel, .sec h3 .sel').forEach(el=>{el.setAttribute('data-sl','');rv.observe(el)});
 
 /* ---------- progress bar ---------- */
@@ -1068,21 +1080,6 @@ const sweep=()=>{const lim=innerHeight*.98;$$('.pg.on [data-rv]:not(.in), .pg.on
 let sw=0;addEventListener('scroll',()=>{if(!sw){sw=1;setTimeout(()=>{sw=0;sweep()},140)}},{passive:true});addEventListener('pagechange',()=>setTimeout(sweep,60));
 const prog=$('.prog');const onS=()=>{const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${m>0?scrollY/m:0})`};
 addEventListener('scroll',onS,{passive:true});addEventListener('pagechange',onS);onS();
-
-/* ---------- cursor ---------- */
-if(fine&&!still){const c=$('.crs'),t=c.querySelector('span');let x=-100,y=-100,cx=-100,cy=-100;
-  addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY},{passive:true});
-  document.addEventListener('pointerleave',()=>{x=y=-200});
-  const loop=()=>{cx+=(x-cx)*.2;cy+=(y-cy)*.2;c.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)};loop();
-  document.addEventListener('pointerover',e=>{const o=e.target.closest('.tl a,.nextp,.folder'),p=e.target.closest('.ai,.reel'),z=e.target.closest('img');
-    let lab='';if(o)lab='open ↗';else if(p)lab='play ▶';else if(z&&getComputedStyle(z).cursor==='zoom-in')lab='zoom +';
-    c.classList.toggle('opn',!!lab);t.textContent=lab;c.classList.toggle('lnk',!lab&&!!e.target.closest('a,button,.fz,.name .l'))});
-}
-
-/* ---------- tilt tiles ---------- */
-if(fine&&!still)$$('.tl a').forEach(a=>{const tile=a.querySelector('.tile');
-  a.addEventListener('pointermove',e=>{const r=tile.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;tile.style.setProperty('--ry',(px*14)+'deg');tile.style.setProperty('--rx',(-py*14)+'deg')});
-  a.addEventListener('pointerleave',()=>{tile.style.setProperty('--ry','0deg');tile.style.setProperty('--rx','0deg')})});
 
 /* ---------- AI: typing pov bar ---------- */
 {const pt=$('#ai .pt'),cards=$$('#ai .ai');if(pt&&cards.length){
@@ -1101,81 +1098,125 @@ setTimeout(()=>nm.classList.add('ready'),1400);
 L.forEach(l=>{l.addEventListener('pointerenter',()=>{if(nm.classList.contains('ready'))kick(l,'hop')});
   l.addEventListener('click',()=>{kick(l,'hop');l.classList.remove('c1','c2','c3','c4');l.classList.add('c'+(1+Math.floor(Math.random()*4)))})});
 
-/* ---------- fuzz, the character ---------- */
-const fz=$('.fz'),bub=$('.fzb'),svg=fz.querySelector('svg'),pups=$$('.pp',fz),mth=$('.mth',fz);
-// grow fur strands
-{const g=$('.hair',fz),NS='http://www.w3.org/2000/svg';let rs=7;const rnd=()=>(rs=(rs*9301+49297)%233280)/233280;
+/* ---------- fur for every fuzz (hero + cursor) ---------- */
+const grow=(root,seed)=>{const g=$('.hair',root);if(!g||g.childElementCount)return;const NS='http://www.w3.org/2000/svg';let rs=seed;const rnd=()=>(rs=(rs*9301+49297)%233280)/233280;
   const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
   for(let n=0;n<150;n++){const th=rnd()*Math.PI*2;if(Math.sin(th)>.86)continue;
-    const cx=50+38*Math.cos(th),cy=56+46*Math.sin(th),nx=Math.cos(th)*46,ny=Math.sin(th)*38,nl=Math.hypot(nx,ny);
-    const a=Math.atan2(ny,nx)+(rnd()-.5)*.9,len=3+rnd()*(Math.sin(th)<-.5?13:8),x0=cx-Math.cos(a)*2,y0=cy-Math.sin(a)*2;
-    const t=Math.min(1,Math.max(0,(cy-20)/80)),c=mix([246,170,208],[205,232,244],t);
+    const cx=50+38*Math.cos(th),cy=56+46*Math.sin(th),nx=Math.cos(th)*46,ny=Math.sin(th)*38;
+    const a=Math.atan2(ny,nx)+(rnd()-.5)*.9,len=3+rnd()*(Math.sin(th)<-.5?12:7),x0=cx-Math.cos(a)*2,y0=cy-Math.sin(a)*2;
+    const t=Math.min(1,Math.max(0,(cy-20)/80)),c=mix([249,186,218],[210,234,246],t);
     const ln=document.createElementNS(NS,'line');ln.setAttribute('x1',x0.toFixed(1));ln.setAttribute('y1',y0.toFixed(1));
     ln.setAttribute('x2',(x0+Math.cos(a)*len).toFixed(1));ln.setAttribute('y2',(y0+Math.sin(a)*len).toFixed(1));
-    ln.setAttribute('stroke',`rgb(${c})`);ln.setAttribute('stroke-width',(.5+rnd()*.7).toFixed(2));ln.setAttribute('opacity',(.55+rnd()*.4).toFixed(2));g.appendChild(ln)}
-  for(let n=0;n<110;n++){const r=Math.sqrt(rnd()),th=rnd()*Math.PI*2,x=50+r*34*Math.cos(th),y=56+r*42*Math.sin(th);if(y<52&&y>36&&Math.abs(x-50)<22)continue;
+    ln.setAttribute('stroke',`rgb(${c})`);ln.setAttribute('stroke-width',(.45+rnd()*.6).toFixed(2));ln.setAttribute('opacity',(.45+rnd()*.4).toFixed(2));g.appendChild(ln)}
+  for(let n=0;n<110;n++){const r=Math.sqrt(rnd()),th=rnd()*Math.PI*2,x=50+r*34*Math.cos(th),y=56+r*42*Math.sin(th);if(y<54&&y>34&&Math.abs(x-50)<24)continue;
     const a=Math.PI/2+(rnd()-.5)*1.2,len=2+rnd()*4,ln=document.createElementNS(NS,'line');
     ln.setAttribute('x1',x.toFixed(1));ln.setAttribute('y1',y.toFixed(1));ln.setAttribute('x2',(x+Math.cos(a)*len).toFixed(1));ln.setAttribute('y2',(y+Math.sin(a)*len).toFixed(1));
-    ln.setAttribute('stroke',y<60?'#fde3f0':'#eef8fd');ln.setAttribute('stroke-width','.5');ln.setAttribute('opacity','.5');g.appendChild(ln)}}
+    ln.setAttribute('stroke',y<60?'#fde6f2':'#f0f9fe');ln.setAttribute('stroke-width','.45');ln.setAttribute('opacity','.45');g.appendChild(ln)}};
+
+/* ---------- fuzz, the character ---------- */
+const fz=$('.fz'),bub=$('.fzb'),svg=fz.querySelector('svg'),pups=$$('.pp',fz),mth=$('.mth',fz);
+grow(fz,7);
 const MOUTH={meh:'M45 61 Q50 58.4 55 61',yay:'M44 59 Q50 66 56 59',oh:'M47.6 60.5 Q50 64 52.4 60.5 Q50 57.5 47.6 60.5'};
-const face=k=>mth.setAttribute('d',MOUTH[k]);
-let look=null;const lookAt=(dx,dy)=>pups.forEach(p=>p.setAttribute('transform',`translate(${dx.toFixed(2)} ${dy.toFixed(2)})`));
+const face=k=>{mth.style.d=`path("${MOUTH[k]}")`;mth.setAttribute('d',MOUTH[k])};
+let look=0;const lookAt=(dx,dy)=>pups.forEach(p=>p.style.transform=`translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px)`);
 addEventListener('pointermove',e=>{const r=fz.getBoundingClientRect();if(!r.width)return;const vx=e.clientX-(r.left+r.width/2),vy=e.clientY-(r.top+r.height*.37),d=Math.hypot(vx,vy)||1;
   look=Date.now();lookAt(vx/d*Math.min(2.8,d/30),vy/d*Math.min(2.4,d/30))},{passive:true});
-const lines=['hiii, i’m fuzz 👋','welcome to her desktop ✦','she ate. no crumbs.','tap a project, trust me','certified design girlie ✦','fuzz approves 💅','this site? main character energy','ok but the kerning tho','pov: you found the portfolio'];
-let li=0,bt;const say=(s,ms=2200)=>{bub.textContent=s;bub.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>bub.classList.remove('on'),ms)};
-let W=0,H=0,pos={x:-999,y:0},token=0;
+const lines=['hiii, i’m fuzz 👋','welcome to her desktop ✦','she ate. no crumbs.','tap a project, trust me','certified design girlie ✦','fuzz approves 💅','pov: you found the portfolio','ok but the kerning tho','peekaboo 👀'];
+let li=1,bt,bswap;
+const say=(s,ms=2400)=>{clearTimeout(bt);clearTimeout(bswap);
+  const show=()=>{bub.textContent=s;bub.classList.add('on');bt=setTimeout(()=>bub.classList.remove('on'),ms)};
+  if(bub.classList.contains('on')){bub.classList.remove('on');bswap=setTimeout(show,260)}else show()};
+let W=0,H=0,pos={x:-999,y:0},token=0,intro=false;
 const cv=document.createElement('canvas').getContext('2d');
 const metrics=()=>{const fs=parseFloat(getComputedStyle(nm).fontSize);nmw.style.setProperty('--fs',fs+'px');W=fs*.72;H=fs*.864;
   cv.font=`500 ${fs}px Poppins`;const base=nmw.getBoundingClientRect(),bls=$$('.bl',nm).map(b=>b.getBoundingClientRect().top-base.top);
   const sel=$('.sel',nm).getBoundingClientRect();
-  return{fs,w:base.width,selTop:sel.top-base.top,lt:L.map(l=>{const r=l.getBoundingClientRect(),bi=+l.dataset.w,m=cv.measureText(l.textContent);
-    return{el:l,x:r.left-base.left+r.width/2,top:bls[bi]-m.actualBoundingBoxAscent,base:bls[bi],r:r.right-base.left,ch:l.textContent}})}};
-const place=(x,y,rot=0,sx=1,sy=1)=>{pos={x,y};fz.style.transform=`translate(${x-W/2}px,${y-H+H*.03}px) rotate(${rot}deg) scale(${sx},${sy})`;
-  if(bub.classList.contains('on')||true){bub.style.left=x+'px';bub.style.top=(y-H*.92)+'px'}};
+  return{fs,w:base.width,selTop:sel.top-base.top,selL:sel.left-base.left,selR:sel.right-base.left,lt:L.map(l=>{const r=l.getBoundingClientRect(),bi=+l.dataset.w,m=cv.measureText(l.textContent);
+    return{el:l,x:r.left-base.left+r.width/2,top:bls[bi]-m.actualBoundingBoxAscent,base:bls[bi],w:r.width,r:r.right-base.left,top0:r.top-base.top}})}};
+const place=(x,y,rot=0,sx=1,sy=1)=>{pos={x,y};fz.style.transform=`translate(${x-W/2}px,${y-H+H*.03}px) rotate(${rot}deg) scale(${sx},${sy})`;bub.style.left=x+'px';bub.style.top=(y-H*.92)+'px'};
 fz.style.transformOrigin='50% 100%';
 const tw=(d,f,tk)=>new Promise(res=>{const t0=performance.now();const st=n=>{if(tk!==token)return res(false);const k=Math.min(1,(n-t0)/d);f(k);k<1?requestAnimationFrame(st):res(true)};requestAnimationFrame(st)});
-const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,eo=k=>1-Math.pow(1-k,3);
 const heroOn={v:true};new IntersectionObserver(es=>heroOn.v=es[0].isIntersecting).observe($('.hero'));
 const active=()=>heroOn.v&&!document.hidden&&cur==='home';
 const hold=async tk=>{while(!active()){if(tk!==token)return false;await sleep(300)}return tk===token};
-const wait=async(ms,tk)=>{const t=Date.now()+ms;while(Date.now()<t){if(!await hold(tk))return false;await sleep(Math.min(120,t-Date.now()))}return tk===token};
-const walk=async(x,y,tk)=>{fz.classList.toggle('flip',x<pos.x);fz.classList.add('walk');const x0=pos.x,d=Math.abs(x-x0)/(W*2.4)*1000;
-  const ok=await tw(Math.max(200,d),k=>place(x0+(x-x0)*k,y),tk);fz.classList.remove('walk');return ok};
-const hopTo=async(x,y,tk,land)=>{fz.classList.toggle('flip',x<pos.x);const x0=pos.x,y0=pos.y,hgt=H*.45+Math.max(0,y0-y)*.6;
-  if(!await tw(90,k=>place(x0,y0,0,1+.12*k,1-.16*k),tk))return false;fz.classList.add('air');
-  const ok=await tw(440,k=>{const e=ease(k);place(x0+(x-x0)*e,y0+(y-y0)*e-hgt*4*k*(1-k),(x>x0?1:-1)*8*Math.sin(k*Math.PI),1-.06*Math.sin(k*Math.PI),1+.1*Math.sin(k*Math.PI))},tk);
+const wait=async(ms,tk)=>{const t=Date.now()+ms;while(Date.now()<t){if(!await hold(tk))return false;await sleep(Math.min(120,Math.max(0,t-Date.now())))}return tk===token};
+const walk=async(x,y,tk)=>{fz.classList.toggle('flip',x<pos.x);fz.classList.add('walk');const x0=pos.x,d=Math.abs(x-x0)/(W*2.2)*1000;
+  const ok=await tw(Math.max(250,d),k=>place(x0+(x-x0)*k,y),tk);fz.classList.remove('walk');return ok};
+const hopTo=async(x,y,tk,land,opt={})=>{fz.classList.toggle('flip',x<pos.x);const x0=pos.x,y0=pos.y,hgt=(opt.h||H*.5)+Math.max(0,y0-y)*.6;
+  if(!await tw(110,k=>place(x0,y0,0,1+.1*eo(k),1-.14*eo(k)),tk))return false;fz.classList.add('air');let flipped=false;
+  const ok=await tw(opt.d||480,k=>{const e=ease(k);if(opt.mid&&k>.55&&!flipped){flipped=true;opt.mid()}
+    place(x0+(x-x0)*e,y0+(y-y0)*e-hgt*4*k*(1-k),(x>x0?1:-1)*8*Math.sin(k*Math.PI),1-.05*Math.sin(k*Math.PI),1+.08*Math.sin(k*Math.PI))},tk);
   fz.classList.remove('air');if(!ok)return false;if(land)kick(land,'sq');
-  return tw(160,k=>place(x,y,0,1+.12*Math.sin(k*Math.PI),1-.15*Math.sin(k*Math.PI)),tk)};
-const glance=async tk=>{for(const d of[[-2.6,0],[2.6,0],[0,1]]){if(look&&Date.now()-look<1500)break;lookAt(...d);if(!await wait(420,tk))return false}return true};
-let loops=0;
-async function life(){const tk=++token;bub.classList.remove('on');
-  if(!await hold(tk))return;let m=metrics();fz.style.opacity=1;
-  if(still){const z=m.lt[m.lt.length-1];place(Math.min(z.r+W*.7,m.w+W*.4),z.base);return}
-  const A=[...m.lt],first=A[0],last=A[A.length-1];
-  if(loops++%2===0){
-    place(-W,first.base);await sleep(30);
-    if(!await walk(first.x-first.el.offsetWidth*.5-W*.6,first.base,tk))return;
-  }else{
-    const n=A[2]||A[0];fz.classList.add('behind');place(n.x,m.selTop+H*1.05);
-    if(!await wait(500,tk))return;if(!await tw(650,k=>place(n.x,m.selTop+H*1.05-H*.62*ease(k)),tk))return;
-    face('oh');if(!await glance(tk))return;face('meh');if(!await wait(250,tk))return;
-    if(!await tw(260,k=>place(n.x,m.selTop+H*.43+H*.3*k),tk))return;fz.classList.remove('behind');
-    if(!await hopTo(n.x,n.top,tk,n.el))return;A.splice(0,3);
-  }
-  for(const p of A){if(!await hopTo(p.x,p.top,tk,p.el))return;
-    if(p.ch==='i'&&p===m.lt[4]){fz.classList.add('wave');face('yay');say(lines[li++%lines.length]);if(!await wait(1600,tk))return;fz.classList.remove('wave');face('meh')}
-    else if(!await wait(110+Math.random()*180,tk))return}
-  if(!await hopTo(Math.min(last.r+W*.8,m.w+W*.3),last.base,tk))return;
-  if(!await wait(500,tk))return;if(!await glance(tk))return;
-  if(!await walk(m.w+W*2,last.base,tk))return;
-  fz.style.opacity=0;if(!await wait(2600,tk))return;life()}
-fz.addEventListener('click',()=>{say(lines[li++%lines.length]);face('yay');svg.animate([{transform:'none'},{transform:'translateY(-40%) rotate(180deg)'},{transform:'translateY(0) rotate(360deg)'}],{duration:still?1:650,easing:'cubic-bezier(.3,1.4,.5,1)'});setTimeout(()=>face('meh'),1400)});
+  return tw(200,k=>place(x,y,0,1+.1*Math.sin(k*Math.PI),1-.13*Math.sin(k*Math.PI)),tk)};
+const glance=async tk=>{for(const d of[[-2.6,0],[2.6,-.4],[0,1]]){if(Date.now()-look<1500)break;lookAt(...d);if(!await wait(520,tk))return false}return true};
+const hiddenY=m=>m.selTop+H*1.08, peekY=m=>m.selTop+H*.44;
+let lastPeek=-1,peeks=0;
+async function life(){const tk=++token;
+  if(!await hold(tk))return;const m=metrics(),s=m.lt[0];fz.style.opacity=1;
+  if(still){place(s.x,s.top);return}
+  if(!intro){
+    place(-W*.9,s.base);fz.classList.remove('behind');
+    if(!await walk(s.x-s.w*.5-W*.55,s.base,tk))return;
+    if(!await wait(250,tk))return;
+    if(!await hopTo(s.x,s.top,tk,s.el))return;
+    face('yay');fz.classList.add('wave');say(lines[0],2600);
+    if(!await wait(1700,tk))return;fz.classList.remove('wave');face('meh');
+    if(!await glance(tk))return;
+    if(!await hopTo(s.x+W*.25,hiddenY(m),tk,null,{h:H*.75,d:620,mid:()=>fz.classList.add('behind')}))return;
+    intro=true;
+  }else{fz.classList.add('behind');place(m.lt[3].x,hiddenY(m))}
+  for(;;){
+    if(!await wait(5000,tk))return;
+    const opts=m.lt.slice(1).map(l=>l.x).concat(m.lt.slice(1,-1).map((l,i)=>(l.r+m.lt[i+2].x-m.lt[i+2].w/2)/2));
+    let x;do{x=opts[Math.floor(Math.random()*opts.length)]}while(opts.length>1&&Math.abs(x-lastPeek)<W*.6);lastPeek=x;
+    x=Math.min(Math.max(x,m.selL+W*.5),m.selR-W*.5);
+    fz.classList.toggle('flip',Math.random()<.5);place(x,hiddenY(m));
+    if(!await tw(700,k=>place(x,hiddenY(m)-(hiddenY(m)-peekY(m))*eo(k)),tk))return;
+    face(peeks%3===1?'yay':'oh');if(peeks%2===0)say(lines[li++%lines.length],2200);peeks++;
+    if(!await glance(tk))return;if(!await wait(500,tk))return;face('meh');
+    if(!await tw(520,k=>place(x,peekY(m)+(hiddenY(m)-peekY(m))*ease(k)),tk))return;
+  }}
+fz.addEventListener('click',()=>{say(lines[li++%lines.length]);face('yay');svg.animate([{transform:'none'},{transform:'translateY(-26%) rotate(180deg) scale(1.05)'},{transform:'none'}],{duration:still?1:700,easing:'cubic-bezier(.45,0,.2,1)'});setTimeout(()=>face('meh'),1500)});
 fz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fz.click()}});
 fz.addEventListener('pointerenter',()=>face('yay'));fz.addEventListener('pointerleave',()=>face('meh'));
-const restart=()=>{token++;fz.classList.remove('walk','air','behind','wave');setTimeout(life,120)};
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(restart,250)});
+const restart=()=>{token++;fz.classList.remove('walk','air','wave');setTimeout(life,120)};
+let rt,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(restart,250)});
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(life,still?0:1300));
+
+/* ---------- self-scrolling project strips ---------- */
+$$('.strip').forEach((st,ri)=>{const trk=$('.trk',st),half=()=>{const it=$$('.th',trk),n=it.length/2;return it[n].offsetLeft-it[0].offsetLeft};
+  let hov=false,idle=0,drag=null,moved=false,v=(ri%2?-1:1)*0.6;
+  const wrap=()=>{const h=half();if(h<=0)return;if(st.scrollLeft>=h)st.scrollLeft-=h;else if(st.scrollLeft<=0)st.scrollLeft+=h};
+  if(ri%2)requestAnimationFrame(()=>st.scrollLeft=half());
+  st.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hov=true});st.addEventListener('pointerleave',()=>{hov=false;drag=null;st.classList.remove('dragging')});
+  st.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;drag={x:e.clientX,s:st.scrollLeft};moved=false});
+  addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>5){moved=true;st.classList.add('dragging')}st.scrollLeft=drag.s-dx;wrap()});
+  addEventListener('pointerup',()=>{if(drag){drag=null;idle=performance.now();setTimeout(()=>st.classList.remove('dragging'),0)}});
+  st.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+  ['touchstart','wheel','keydown'].forEach(t=>st.addEventListener(t,()=>idle=performance.now(),{passive:true}));
+  st.addEventListener('scroll',()=>{if(performance.now()-idle<1600)wrap()},{passive:true});
+  const vis={v:false};new IntersectionObserver(es=>vis.v=es[0].isIntersecting).observe(st);
+  let acc=0;const tick=()=>{if(!still&&vis.v&&!hov&&!drag&&cur==='home'&&performance.now()-idle>1800&&!document.hidden){acc+=v;const s=Math.trunc(acc);if(s){st.scrollLeft+=s;acc-=s;wrap()}}requestAnimationFrame(tick)};tick();
+});
+
+/* ---------- fuzz cursor ---------- */
+if(fine&&!still){const c=$('.crs'),cf=$('.cf',c),t=$('.cl',c),cp=$$('.pp',c);grow(c,11);document.documentElement.classList.add('fzc');
+  let x=-200,y=-200,cx=-200,cy=-200,px=0;
+  addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;c.classList.add('vis')},{passive:true});
+  document.addEventListener('pointerleave',()=>c.classList.remove('vis'));
+  addEventListener('pointerdown',()=>c.classList.add('dn'));addEventListener('pointerup',()=>c.classList.remove('dn'));
+  const loop=()=>{cx+=(x-cx)*.28;cy+=(y-cy)*.28;c.style.transform=`translate(${cx}px,${cy}px)`;
+    const dx=Math.max(-2.6,Math.min(2.6,(x-cx)*.25)),dy=Math.max(-2.2,Math.min(2.2,(y-cy)*.25));cp.forEach(p=>p.style.transform=`translate(${dx}px,${dy}px)`);
+    cf.style.rotate=Math.max(-14,Math.min(14,(x-cx)*.6))+'deg';requestAnimationFrame(loop)};loop();
+  const labelFor=el=>{if(el.closest('.th.va,.pbar a'))return'view all';if(el.closest('.th,.vp,.pt,.nextp,.folder'))return'open';
+    if(el.closest('.ai,.reel'))return'play';if(el.closest('.fz'))return'say hi';if(el.closest('.name .l'))return'boop';
+    const z=el.closest('img');if(z&&getComputedStyle(z).cursor==='zoom-in')return'view';
+    if(el.closest('.lb,.vm2'))return'close';if(el.closest('[data-copy]'))return'copy';if(el.closest('a[href^="mailto"]'))return'email';
+    if(el.closest('.dock a'))return el.closest('.dock a').textContent.trim().toLowerCase()||'go';
+    if(el.closest('.strip'))return'drag';if(el.closest('a,button'))return'click';return''};
+  document.addEventListener('pointerover',e=>{const l=labelFor(e.target);t.textContent=l;c.classList.toggle('act',!!l)});
+}
 })();
 </script>
 </body>
