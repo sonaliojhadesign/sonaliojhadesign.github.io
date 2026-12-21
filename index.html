@@ -588,6 +588,11 @@ html.js .h4c.open .mos i::before{transition:inset .9s cubic-bezier(.2,.9,.25,1) 
 .hb .nmw{margin-top:calc(var(--fs,80px)*1.25)}
 .hb{position:relative;z-index:2}
 </style>
+<style>
+html.js .name:not(.fitok) .l{animation:none;opacity:0}
+.hb .nmw{margin-top:0}
+.hb .name{margin-top:1.25em}
+</style>
 </head>
 <body>
 <div class="prog" aria-hidden="true"></div><div class="crs" aria-hidden="true"><div class="cf"><svg viewBox="0 0 100 124" class="crew-svg"><defs><linearGradient id="czg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C8DFF"/><stop offset="1" stop-color="#1F5BD8"/></linearGradient><radialGradient id="czh" cx=".35" cy=".25" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="czf" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="czs" x="-50%" y="-300%" width="200%" height="700%"><feGaussianBlur stdDeviation="2.4"/></filter></defs><ellipse cx="50" cy="121" rx="26" ry="2.6" fill="#3a3326" opacity=".14" filter="url(#czs)"/><g class="lg lg1"><line x1="38" y1="80" x2="38" y2="111" stroke="#151515" stroke-width="2.2" stroke-linecap="round"/><path d="M34 109 h8 v5 q4 2 7 2 q2 0 2 2 v2 h-11 l-1 -3 h-1 v3 h-4 z" fill="#2E6BEA"/></g><g class="lg lg2"><line x1="62" y1="80" x2="62" y2="111" stroke="#151515" stroke-width="2.2" stroke-linecap="round"/><path d="M58 109 h8 v5 q4 2 7 2 q2 0 2 2 v2 h-11 l-1 -3 h-1 v3 h-4 z" fill="#2E6BEA"/></g><g class="bod"><path class="shape" d="M50 8 Q55 8 58 13 L92 70 Q96 78 87 80 L13 80 Q4 78 8 70 L42 13 Q45 8 50 8Z" fill="url(#czg)" filter="url(#czf)"/><path d="M50 8 Q55 8 58 13 L92 70 Q96 78 87 80 L13 80 Q4 78 8 70 L42 13 Q45 8 50 8Z" fill="url(#czh)"/><g class="hair"></g><g class="eye"><circle cx="42.5" cy="54.0" r="6.4" fill="#fff" stroke="#1a1a1a" stroke-opacity=".12" stroke-width=".6"/><g class="pp"><circle cx="43.3" cy="54.6" r="3.20" fill="#141414"/><circle cx="42.1" cy="53.2" r="1.09" fill="#fff"/></g></g><g class="eye"><circle cx="57.5" cy="54.0" r="6.4" fill="#fff" stroke="#1a1a1a" stroke-opacity=".12" stroke-width=".6"/><g class="pp"><circle cx="58.3" cy="54.6" r="3.20" fill="#141414"/><circle cx="57.1" cy="53.2" r="1.09" fill="#fff"/></g></g></g></svg></div><span class="cl"></span></div><div class="ctn" aria-hidden="true"><div><span class="mono"></span><b></b></div></div>
@@ -1341,7 +1346,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding
   const fit=()=>{if(innerWidth<=640){nm.style.fontSize='';return}
     nm.style.fontSize='100px';const w=nm.getBoundingClientRect().width,a=nm.closest('[data-fit]').clientWidth-parseFloat(getComputedStyle(nm.closest('[data-fit]')).paddingLeft)*2;
     nm.style.fontSize=Math.min(100*a/w*.9,170)+'px'};
-  fit();(document.fonts?document.fonts.ready:Promise.resolve()).then(fit);addEventListener('resize',fit);
+  fit();{let done=0;const ok=()=>{if(done++)return;fit();nm.classList.add('fitok')};(document.fonts?document.fonts.ready:Promise.resolve()).then(ok);setTimeout(ok,2500)}addEventListener('resize',fit);
 
   document.querySelectorAll('[data-reels]').forEach(el=>{
     const p=el.dataset.reels,n=+el.dataset.n,stem=p==='vday'?'reel':'video',pre=el.dataset.pre,caps=(el.dataset.caps||'').split('|');
@@ -1452,7 +1457,7 @@ addEventListener('scroll',onS,{passive:true});addEventListener('pagechange',onS)
 /* ---------- letters ---------- */
 const nm=$('#nm'),nmw=$('.nmw'),L=$$('#nm .l');
 const kick=(el,cls)=>{el.classList.remove('hop','sq');void el.offsetWidth;el.classList.add(cls);el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true})};
-setTimeout(()=>nm.classList.add('ready'),1400);
+const fitReady=new Promise(r=>{const c=()=>nm.classList.contains('fitok')?r():setTimeout(c,40);c()});fitReady.then(()=>setTimeout(()=>nm.classList.add('ready'),1400));
 L.forEach(l=>{l.addEventListener('pointerenter',()=>{if(nm.classList.contains('ready'))kick(l,'hop')});
   l.addEventListener('click',()=>{kick(l,'hop');l.classList.remove('c1','c2','c3','c4');l.classList.add('c'+(1+Math.floor(Math.random()*4)))})});
 
@@ -1472,6 +1477,18 @@ const fur=(root,seed,c1,c2)=>{root.querySelectorAll('.crew-svg').forEach(svgEl=>
 const FURC={tri:['#7FB0FF','#1B4FC4'],tall:['#FFE27A','#C98E00'],dome:['#6EE0A8','#0A7D4A'],flower:['#FF8C7E','#B81E15']};
 
 /* ---------- the crew ---------- */
+/* ---------- letters react to the crew (squash & stretch, follow-through, overlap) ---------- */
+const LT=[...document.querySelectorAll('#nm .l')];
+const anim=(el,kf,o)=>{if(still||!el)return;el.getAnimations().forEach(a=>a.id==='crew'&&a.cancel());const a=el.animate(kf,{duration:o.d,delay:o.delay||0,easing:o.e||'cubic-bezier(.3,0,.3,1)',composite:'add'});a.id='crew';return a};
+// landing: squash under the weight, spring past rest, settle; neighbours ripple a beat later
+const impact=(el,s=1)=>{const i=LT.indexOf(el);
+  const hit=(e,k,delay)=>anim(e,[{transform:'none'},{transform:`translateY(${.06*k}em) scale(${1+.14*k},${1-.2*k})`,offset:.18},
+    {transform:`translateY(${-.05*k}em) scale(${1-.06*k},${1+.1*k})`,offset:.48},{transform:`translateY(${.015*k}em) scale(${1+.03*k},${1-.03*k})`,offset:.74},{transform:'none'}],{d:560,delay});
+  hit(el,s,0);[[i-1,.4],[i+1,.4],[i-2,.16],[i+2,.16]].forEach(([j,k])=>{if(LT[j])hit(LT[j],s*k,Math.abs(j-i)*55)})};
+// take-off: letter dips as the character pushes off, then rebounds
+const push=el=>anim(el,[{transform:'none'},{transform:'translateY(.05em) scale(1.08,.9)',offset:.35},{transform:'translateY(-.03em) scale(.97,1.05)',offset:.7},{transform:'none'}],{d:380});
+// fly-over: letter leans away and ducks, then follows through back up
+const duck=(el,dir)=>anim(el,[{transform:'none'},{transform:`translateY(.04em) rotate(${-9*dir}deg) scale(1.03,.94)`,offset:.35},{transform:`rotate(${4*dir}deg)`,offset:.7},{transform:'none'}],{d:520});
 const crew={};$$('.ch').forEach(el=>{const k=el.dataset.k;fur(el,k.length*7+3,...FURC[k]);crew[k]={el,k,pups:$$('.pp',el),x:-999,y:0,W:0,H:0}});
 const bub=$('.fzb');
 const lines={tri:['hiii 👋 welcome in','tap a project, trust me','pov: you found her portfolio'],tall:['she ate. no crumbs.','ok but the kerning tho','certified design girlie ✦'],
@@ -1504,9 +1521,9 @@ const wait=async(ms,tk)=>{const t=Date.now()+ms;while(Date.now()<t){if(!await ho
 const walk=async(c,x,y,tk)=>{c.el.classList.toggle('flip',x<c.x);c.el.classList.add('walk');const x0=c.x,d=Math.abs(x-x0)/(c.W*2)*1000;
   const ok=await tw(Math.max(300,d),k=>place(c,x0+(x-x0)*k,y),tk);c.el.classList.remove('walk');return ok};
 const hop=async(c,x,y,tk,land,opt={})=>{c.el.classList.toggle('flip',x<c.x);const x0=c.x,y0=c.y,hg=(opt.h||c.H*.42)+Math.max(0,y0-y)*.55;
-  if(!await tw(110,k=>place(c,x0,y0,0,1+.1*eo(k),1-.14*eo(k)),tk))return false;c.el.classList.add('air');let m=false;
+  if(opt.from)push(opt.from);if(!await tw(110,k=>place(c,x0,y0,0,1+.1*eo(k),1-.14*eo(k)),tk))return false;c.el.classList.add('air');let m=false;
   const ok=await tw(opt.d||480,k=>{const e=ease(k);if(opt.mid&&k>.55&&!m){m=true;opt.mid()}place(c,x0+(x-x0)*e,y0+(y-y0)*e-hg*4*k*(1-k),(x>x0?1:-1)*7*Math.sin(k*Math.PI),1-.05*Math.sin(k*Math.PI),1+.08*Math.sin(k*Math.PI))},tk);
-  c.el.classList.remove('air');if(!ok)return false;if(land)kick(land,'sq');return tw(200,k=>place(c,x,y,0,1+.1*Math.sin(k*Math.PI),1-.13*Math.sin(k*Math.PI)),tk)};
+  c.el.classList.remove('air');if(!ok)return false;if(land)impact(land,opt.s||1);return tw(200,k=>place(c,x,y,0,1+.1*Math.sin(k*Math.PI),1-.13*Math.sin(k*Math.PI)),tk)};
 const glance=async(c,tk)=>{for(const d of[[-2.2,0],[2.2,-.3],[0,.8]]){if(Date.now()-look<1500)break;lookAt(c,...d);if(!await wait(480,tk))return false}return true};
 const C=crew,T=C.tri,Y=C.tall,G=C.dome,R=C.flower;
 const rowEnd=m=>{let k=0;while(k+1<m.lt.length&&Math.abs(m.lt[k+1].row-m.lt[0].row)<m.fs*.4)k++;return k};
@@ -1522,7 +1539,7 @@ async function stage(){const tk=++token;if(!await hold(tk))return;const m=metric
   const drop=async(c2,x,y,land,d)=>{place(c2,x,sky);c2.el.style.visibility='hidden';if(!await wait(d,tk))return false;c2.el.style.visibility='';c2.el.classList.add('air');
     const y0=sky,dur=Math.min(900,Math.max(520,(y-y0)*1.1));
     const ok=await tw(dur,k=>{const e=k*k;place(c2,x,y0+(y-y0)*e,Math.sin(k*Math.PI*2)*6,1-.06*k,1+.1*k)},tk);c2.el.classList.remove('air');if(!ok)return false;
-    if(land)kick(land,'sq');
+    if(land)impact(land,1.15);
     return tw(380,k=>{const s=Math.sin(k*Math.PI)*(1-k*.4);place(c2,x,y,0,1+.16*s,1-.2*s)},tk)};
   const tIn=(async()=>{if(!await drop(T,s.x,s.top,s.el,200))return false;say(T,lines.tri[0]);return true})();
   const rIn=(async()=>{if(!await drop(R,r.x,r.top,r.el,650))return false;R.el.classList.add('kick');setTimeout(()=>R.el.classList.remove('kick'),1300);return true})();
@@ -1531,7 +1548,7 @@ async function stage(){const tk=++token;if(!await hold(tk))return;const m=metric
 async function idle(tk,m,soon){let n=0,last=-1;const hid=()=>m.selTop+G.H*1.06,up=()=>m.selTop+G.H*.5;
   const leap=async(c)=>{const N=m.lt.length,ok2=j=>j>=0&&j<N&&Math.abs(m.lt[j].row-m.lt[c.li].row)<m.fs*.4;let to=c.li+(c===T?2:-2);if(!ok2(to))to=c.li+(c===T?-2:2);if(!ok2(to))return true;
     const over=m.lt[(c.li+to)>>1],dst=m.lt[to];lookAt(c,to>c.li?2.2:-2.2,-.6);if(!await wait(350,tk))return false;
-    const room=Math.min(dst.top,m.lt[c.li].top)-c.H-PB().t-12,hh=Math.max(14,Math.min(c.H*.8,room));const ok=await hop(c,dst.x,dst.top,tk,dst.el,{h:hh,d:820,mid:()=>kick(over.el,'sq')});if(ok)c.li=to;return ok};
+    const room=Math.min(dst.top,m.lt[c.li].top)-c.H-PB().t-12,hh=Math.max(14,Math.min(c.H*.8,room));const dir=to>c.li?1:-1;const ok=await hop(c,dst.x,dst.top,tk,dst.el,{h:hh,d:820,from:m.lt[c.li].el,mid:()=>duck(over.el,dir)});if(ok)c.li=to;return ok};
   let lp=0;
   if(soon){if(!await wait(3200,tk))return;if(!await leap(T))return;lp=1;if(!await wait(2600,tk))return;if(!await leap(R))return;lp=0}
   for(;;){if(!await wait(5000,tk))return;n++;
@@ -1552,7 +1569,7 @@ Object.values(crew).forEach(c=>{c.el.addEventListener('click',()=>{say(c,lines[c
   Object.values(crew).forEach(c=>{c.el.classList.add('jig');if(Date.now()-look>800)lookAt(c,0,dy>0?2:-2)});clearTimeout(jt);jt=setTimeout(()=>Object.values(crew).forEach(c=>c.el.classList.remove('jig')),260)},{passive:true})}
 const restart=()=>{token++;Object.values(crew).forEach(c=>c.el.style.visibility='');Object.values(crew).forEach(c=>c.el.classList.remove('walk','air'));setTimeout(stage,120)};
 let rt,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(restart,250)});
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(stage,still?0:1200));
+fitReady.then(()=>setTimeout(stage,still?0:1200));
 
 
 /* ---------- self-scrolling project strips ---------- */
